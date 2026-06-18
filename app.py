@@ -143,6 +143,12 @@ st.markdown("""
 @st.cache_resource
 def load_model():
     model_path = os.path.join(os.path.dirname(__file__), "model.pkl")
+    # Auto-train if model doesn't exist (happens on Streamlit Cloud first deploy)
+    if not os.path.exists(model_path):
+        import subprocess, sys
+        trainer = os.path.join(os.path.dirname(__file__), "train_model.py")
+        with st.spinner("🤖 First-time setup: Training model... (30 seconds)"):
+            subprocess.run([sys.executable, trainer], capture_output=True)
     if not os.path.exists(model_path):
         return None, None, None
     with open(model_path, "rb") as f:
